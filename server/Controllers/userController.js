@@ -30,6 +30,24 @@ export const registerUser = async (req, res) => {
 
   res.send(createdUser);
 };
-export const loginUser = (req, res) => {
-  res.send("User Login Successfully");
+export const loginUser = async (req, res) => {
+
+  const { m_mail, password } = req.body;
+  
+
+  const checkAccount = await userModel.findOne({
+    $or: [{ email: m_mail }, { phone: m_mail }],
+  });
+
+  if (!checkAccount) {
+    res.status(404);
+    throw new Error("User not found");
+  }
+
+  if (await bcrypt.compare(password,checkAccount.password)) {
+    res.send(checkAccount);
+  } else {
+    res.status(401);
+    throw new Error("invalid passwod");
+  }
 };
