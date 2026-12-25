@@ -1,5 +1,8 @@
 
-import { Link } from "react-router-dom";
+import axios from "axios";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { Link, useNavigate } from "react-router-dom";
 
 const Login = () => {
   const inputClass =
@@ -7,6 +10,40 @@ const Login = () => {
 
   const labelClass =
     "block text-sm font-medium text-gray-700 mb-1.5";
+
+
+  const [formFields,setFormFields] = useState({
+    m_mail:'',password:''
+  });
+
+  const { m_mail,password } = formFields;
+
+   const navigate = useNavigate();
+  const handleChange = (e) => {
+    setFormFields({
+      ...formFields,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+   const handleLogin = async (e) => {
+    e.preventDefault();
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5174/api/user/login-user",
+        {
+          m_mail,password
+        },
+      );
+
+      localStorage.setItem("user", JSON.stringify(response.data));
+      navigate("/home");
+      console.log(response.data);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Login failed!");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#F7F7F5] flex items-center justify-center p-3 md:p-5">
@@ -72,7 +109,7 @@ const Login = () => {
               </p>
             </div>
 
-            <form className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-4">
 
               {/* Email or Phone */}
               <div>
@@ -81,6 +118,8 @@ const Login = () => {
                 </label>
 
                 <input
+                value={m_mail}
+                onChange={handleChange}
                   type="text"
                   name="m_mail"
                   placeholder="Enter email or phone number"
@@ -93,6 +132,8 @@ const Login = () => {
                 <label className={labelClass}>Password</label>
 
                 <input
+                  value={password}
+                  onChange={handleChange}
                   type="password"
                   name="password"
                   placeholder="Enter your password"

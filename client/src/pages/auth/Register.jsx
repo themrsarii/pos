@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import toast from "react-hot-toast";
 
 const Register = () => {
   const [formFields, setFormFields] = useState({
@@ -12,7 +13,7 @@ const Register = () => {
   });
 
   const { businessName, businessType, email, password, phone } = formFields;
-
+  const navigate = useNavigate();
   const handleChange = (e) => {
     setFormFields({
       ...formFields,
@@ -23,20 +24,25 @@ const Register = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    const response = await axios.post(
-      "http://localhost:5174/api/user/register-user",
-      {
-        businessName,
-        businessType,
-        email,
-        password,
-        phone,
-      },
-    );
-          console.log(response.data)
+    try {
+      const response = await axios.post(
+        "http://localhost:5174/api/user/register-user",
+        {
+          businessName,
+          businessType,
+          email,
+          password,
+          phone,
+        },
+      );
 
+      localStorage.setItem("user", JSON.stringify(response.data));
+      navigate("/home");
+      console.log(response.data);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Registration failed!");
+    }
   };
-
 
   const inputClass =
     "w-full h-10 px-3 rounded-lg border border-gray-200 outline-none text-sm transition focus:border-[#F36B21] focus:ring-2 focus:ring-orange-100 placeholder:text-gray-400";
@@ -178,10 +184,7 @@ const Register = () => {
                 />
               </div>
 
-              <button
-                
-                className="w-full h-10 bg-[#F36B21] hover:bg-[#DF5915] text-white text-sm font-medium rounded-lg transition duration-200 mt-1"
-              >
+              <button className="w-full h-10 bg-[#F36B21] hover:bg-[#DF5915] text-white text-sm font-medium rounded-lg transition duration-200 mt-1">
                 Create account
               </button>
             </form>
